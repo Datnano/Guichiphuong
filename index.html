@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Gửi Chị Phương</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Satisfy&family=Playfair+Display:ital,wght@0,500;1,500;1,600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <style>
+        :root {
+            --primary-gold: #ffdf85;
+            --muted-gold: #e6c200;
+            --secondary-cream: #fff5e6;
+            --lantern-glow: rgba(255, 140, 50, 0.6); 
+            --glass-bg: rgba(25, 20, 35, 0.4); 
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --modal-bg: rgba(20, 15, 35, 0.95);
+        }
+
+        html, body {
+            margin: 0; padding: 0; width: 100%; height: 100dvh;
+            background: radial-gradient(circle at bottom, #322538 0%, #1a1725 45%, #0d0c14 100%);
+            font-family: 'Nunito', sans-serif;
+            overflow: hidden; position: fixed; top: 0; left: 0;
+            user-select: none; -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        .ambient-glow {
+            position: absolute; bottom: -20vh; left: 50%; transform: translateX(-50%);
+            width: 150vw; height: 50vh;
+            background: radial-gradient(ellipse at bottom, rgba(255, 130, 40, 0.18) 0%, transparent 70%);
+            pointer-events: none; z-index: 0;
+        }
+
+        /* --- INTRO SCREEN --- */
+        #intro-screen { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: radial-gradient(circle at center, #1b1a29 0%, #0d0c14 100%); 
+            z-index: 9999; 
+            display: flex; flex-direction: column; justify-content: center; align-items: center; 
+            transition: opacity 1.5s ease-out, transform 1.5s ease-out; 
+        }
+        
+        .intro-content { text-align: center; color: var(--secondary-cream); }
+        .intro-icon { 
+            font-size: 4rem; margin-bottom: 20px; 
+            animation: floatIcon 3s ease-in-out infinite; 
+            filter: drop-shadow(0 0 20px rgba(255, 223, 133, 0.6));
+        }
+        @keyframes floatIcon { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+
+        .intro-title {
+            font-family: 'Satisfy', cursive; font-size: 3rem; 
+            color: var(--primary-gold); margin-bottom: 10px;
+            opacity: 0; animation: fadeInUp 1s ease-out forwards 0.5s;
+            text-shadow: 0 0 15px rgba(255, 223, 133, 0.4);
+        }
+
+        .intro-subtitle {
+            font-size: 1.1rem; color: rgba(255, 255, 255, 0.9); margin-bottom: 40px;
+            opacity: 0; animation: fadeInUp 1s ease-out forwards 1.2s;
+        }
+
+        #start-btn {
+            background: rgba(255,255,255,0.08);
+            color: var(--primary-gold);
+            border: 1px solid rgba(255, 223, 133, 0.5);
+            padding: 12px 45px; font-size: 1.2rem; border-radius: 50px;
+            cursor: pointer; font-family: 'Nunito', sans-serif; font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            opacity: 0; animation: fadeInUp 1s ease-out forwards 2s;
+            backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+        }
+        #start-btn:hover {
+            background: rgba(255, 223, 133, 0.15);
+            box-shadow: 0 0 20px rgba(255, 223, 133, 0.4); transform: scale(1.05);
+        }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- BACKGROUND SCENE (STARS) --- */
+        .sky-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+        
+        .star { 
+            position: absolute; background: #fff; border-radius: 50%; opacity: 0; 
+            animation: driftStar var(--duration) ease-in-out infinite alternate, twinkleStar var(--twinkle-dur) ease-in-out infinite;
+        }
+        @keyframes driftStar {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(var(--drift-x), var(--drift-y)); }
+        }
+        @keyframes twinkleStar {
+            0%, 100% { opacity: 0.1; transform: scale(0.8); box-shadow: none; }
+            50% { opacity: 1; transform: scale(1.2); box-shadow: 0 0 6px rgba(255,240,200,0.9); }
+        }
+
+        /* --- SAO BĂNG (METEOR) --- */
+        .meteor {
+            position: absolute;
+            height: var(--meteor-width, 1px);
+            background: linear-gradient(
+                90deg,
+                rgba(255,255,255,0) 0%,
+                rgba(255,223,133,0.05) 20%,
+                rgba(255,238,180,0.6) 65%,
+                rgba(255,255,255,0.9) 95%,
+                rgba(255,255,255,1) 100%
+            );
+            border-radius: 999px;
+            filter: drop-shadow(0 0 2px rgba(255, 255, 255, 1)) drop-shadow(0 0 8px rgba(255, 223, 133, 0.8));
+            animation: meteor-flight var(--dur, 2s) cubic-bezier(.2,.65,.35,1) forwards;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0;
+            transform-origin: right center;
+            will-change: transform, width, opacity;
+        }
+
+        .meteor::before, .meteor::after {
+            content: ''; position: absolute; top: 50%; right: 0; height: 1px;
+            background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,250,225,0.9) 50%, rgba(255,255,255,0) 100%);
+            border-radius: 100%; transform-origin: center;
+            animation: meteor-spark var(--dur, 2s) ease-in forwards;
+            opacity: 0.8; box-shadow: 0 0 4px rgba(255, 238, 180, 0.8);
+        }
+
+        .meteor::before { transform: translateY(-50%) translateX(50%) rotate(45deg); }
+        .meteor::after { transform: translateY(-50%) translateX(50%) rotate(-45deg); }
+
+        @keyframes meteor-flight {
+            0% { width: 0; transform: rotate(var(--angle)) translateX(0) scaleX(0.35); opacity: 0; }
+            12% { opacity: 0.15; }
+            22% { opacity: var(--max-opacity, 0.9); transform: rotate(var(--angle)) translateX(0) scaleX(0.85); }
+            42% { width: var(--tail-len, 110px); opacity: calc(var(--max-opacity, 0.9) * 0.9); transform: rotate(var(--angle)) translateX(0) scaleX(1); }
+            72% { opacity: calc(var(--max-opacity, 0.9) * 0.6); }
+            100% { width: 0; transform: rotate(var(--angle)) translateX(var(--dx)) scaleX(0.45); opacity: 0; }
+        }
+
+        @keyframes meteor-spark {
+            0% { width: 0; opacity: 0; }
+            18% { width: 4px; opacity: 0.4; }
+            40% { width: var(--spark-len, 18px); opacity: 0.8; }
+            72% { width: 8px; opacity: 0.3; }
+            100% { width: 0; opacity: 0; }
+        }
+        
+        .moon { 
+            position: absolute; top: 12%; right: 12%; width: 85px; height: 85px; 
+            background: #fdfae1; border-radius: 50%; 
+            box-shadow: 0 0 40px rgba(253, 250, 225, 0.6), 0 0 80px rgba(255, 255, 255, 0.2); 
+            animation: moonFloat 8s ease-in-out infinite; z-index: 1; 
+        }
+        .moon::before { content: ''; position: absolute; top: 22%; left: 28%; width: 15px; height: 15px; background: rgba(0,0,0,0.04); border-radius: 50%; box-shadow: 25px 12px 0 -4px rgba(0,0,0,0.04), 10px 35px 0 -3px rgba(0,0,0,0.03); }
+        @keyframes moonFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+        /* --- LEO CONSTELLATION --- */
+        .leo-container {
+            /* Fix đè hộp quà: Dời ra giữa màn hình và hạ xuống một chút */
+            position: absolute; top: 24%; left: 50%; transform: translateX(-50%); 
+            width: 220px; height: 160px;
+            z-index: 2; pointer-events: auto; cursor: pointer;
+            opacity: 0.85; transition: all 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+        @media (min-width: 768px) { .leo-container { left: auto; right: 15%; top: 18%; transform: none; width: 250px; height: 180px; } }
+        
+        .leo-container:hover, .leo-container.active-tap { opacity: 1; transform: translateX(-50%) scale(1.05); }
+        @media (min-width: 768px) { .leo-container:hover, .leo-container.active-tap { transform: scale(1.05); } }
+        
+        .leo-container:hover .c-star, .leo-container.active-tap .c-star { box-shadow: 0 0 15px white; }
+        .leo-container:hover .constellation-msg, .leo-container.active-tap .constellation-msg { opacity: 1; transform: translateX(-50%) translateY(0); }
+        
+        /* Hiệu ứng nhấp nháy cho các vì sao */
+        .c-star {
+            position: absolute; width: 3px; height: 3px; background: white; border-radius: 50%;
+            box-shadow: 0 0 6px rgba(255,255,255,0.7);
+            animation: starBreathe 3s ease-in-out infinite alternate;
+        }
+        .c-star:nth-child(3n) { animation-duration: 4s; animation-delay: 0.5s; }
+        .c-star:nth-child(3n+1) { animation-duration: 3.5s; animation-delay: 1.2s; }
+        
+        @keyframes starBreathe {
+            0% { opacity: 0.3; transform: scale(0.8); box-shadow: 0 0 2px rgba(255,255,255,0.4); }
+            100% { opacity: 1; transform: scale(1.3); box-shadow: 0 0 10px rgba(255,255,255,0.9); }
+        }
+
+        .c-star.regulus {
+            background: #a1c4fd; width: 5.5px; height: 5.5px; box-shadow: 0 0 15px #a1c4fd; animation: pulseBlue 2s infinite;
+        }
+        @keyframes pulseBlue { 0%,100% { opacity: 1; transform: scale(1); box-shadow: 0 0 15px #a1c4fd; } 50% { opacity: 0.6; transform: scale(1.3); box-shadow: 0 0 25px #a1c4fd; } }
+
+        .s1 { top: 20%; left: 12%; } .s2 { top: 13%; left: 24%; } .s3 { top: 26%; left: 32%; }
+        .s4 { top: 53%; left: 28%; } .s5 { top: 60%; left: 44%; } .s6 { top: 46%; left: 64%; }
+        .s7 { top: 33%; left: 76%; } .s8 { top: 73%; left: 68%; } .s9 { top: 80%; left: 36%; }
+
+        .c-lines { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+        
+        /* Hiệu ứng Vẽ Nét (Draw Line Animation) */
+        .c-lines polyline { 
+            fill: none; stroke: rgba(255,255,255,0.35); stroke-width: 1.2; 
+            stroke-dasharray: 600; stroke-dashoffset: 600;
+            animation: drawConstellation 3.5s ease-in-out forwards 1.5s; 
+        }
+        .leo-container:hover .c-lines polyline, .leo-container.active-tap .c-lines polyline { stroke: rgba(255,255,255,0.7); stroke-width: 1.5; }
+        
+        @keyframes drawConstellation { to { stroke-dashoffset: 0; } }
+
+        /* Lời nhắn mở xuống dưới */
+        .constellation-msg {
+            position: absolute; top: 100%; left: 50%;
+            width: 240px; text-align: center;
+            font-family: 'Playfair Display', serif; font-style: italic; font-weight: 500;
+            color: #fff; font-size: 1.05rem;
+            text-shadow: 0 1px 5px rgba(0,0,0,0.8);
+            opacity: 0; pointer-events: none; transition: all 0.4s ease;
+            background: rgba(25, 20, 35, 0.7); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            padding: 10px 15px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.15);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+            line-height: 1.4;
+            transform: translateX(-50%) translateY(-15px);
+            margin-top: 15px;
+        }
+
+        /* Lóe sáng khi chạm */
+        .leo-container.flash .c-star {
+            background: #fff;
+            box-shadow: 0 0 30px #ffdf85, 0 0 50px #fff;
+            transform: scale(1.8);
+            transition: all 0.15s ease;
+        }
+        .leo-container.flash .c-lines polyline {
+            stroke: #ffdf85; stroke-width: 2; transition: all 0.15s ease;
+        }
+
+        /* --- ĐÈN LỒNG --- */
+        .lantern-container, .tiny-lantern-container { will-change: transform, opacity, filter; }
+        .lantern-container { position: absolute; display: flex; flex-direction: column; align-items: center; animation: riseUp var(--rise-duration) linear forwards, sway var(--sway-duration) ease-in-out infinite alternate; cursor: pointer; }
+        
+        .lantern-body { 
+            width: 52px; height: 62px; border-radius: 22px 22px 16px 16px; 
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.35), transparent 50%), linear-gradient(to bottom, #ffba08, #ff7300, #d62828); 
+            position: relative; box-shadow: 0 0 25px var(--lantern-glow), inset 0 0 12px rgba(0,0,0,0.2); 
+            border: 1px solid rgba(255, 215, 0, 0.4); overflow: hidden; 
+        }
+        .lantern-body::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 20px; background: repeating-linear-gradient(90deg, transparent, transparent 10px, rgba(0,0,0,0.1) 10px, rgba(0,0,0,0.1) 11px); pointer-events: none; }
+        .lantern-top, .lantern-bottom { width: 28px; height: 5px; background: #222; position: absolute; left: 50%; transform: translateX(-50%); border: 1px solid rgba(255,215,0,0.5); z-index: 2; }
+        .lantern-top { top: -3px; border-radius: 4px 4px 1px 1px; width: 22px;} .lantern-bottom { bottom: -3px; border-radius: 1px 1px 4px 4px; width: 22px;}
+        
+        .lantern-popup { 
+            position: absolute; width: 240px; 
+            background: rgba(30, 28, 42, 0.95);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.15); 
+            border-top: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 16px 20px; border-radius: 16px; text-align: center; 
+            bottom: 125%; left: 50%; transform: translateX(-50%) scale(0); transform-origin: bottom center; 
+            opacity: 0; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+            pointer-events: none; box-shadow: 0 15px 35px rgba(0,0,0,0.7); z-index: 101; 
+        }
+        .lantern-popup p { 
+            margin: 0; min-height: 1.5em;
+            font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 1.15rem; line-height: 1.5; 
+            color: #fffaf0; text-shadow: 0 2px 4px rgba(0,0,0,0.6); letter-spacing: 0.3px;
+        }
+        .lantern-container.active .lantern-popup { transform: translateX(-50%) scale(1); opacity: 1; z-index: 999 !important;}
+        
+        .tassel { width: 3px; height: 32px; background: #c62828; margin-top: 4px; border-radius: 2px; animation: tasselWave 2s ease-in-out infinite; position: relative; z-index: 1;}
+        .tassel::before { content:''; width: 7px; height: 7px; background: #f9d423; position: absolute; top: -3px; left: -2px; border-radius: 50%; }
+
+        .tiny-lantern-container { position: absolute; pointer-events: none; z-index: 5; animation: riseUpSlow var(--rise-duration) linear forwards; filter: blur(1.5px); opacity: 0.6; }
+        .tiny-lantern-body { width: 12px; height: 16px; background: linear-gradient(to bottom, #ffba08, #ff7300); border-radius: 4px; box-shadow: 0 0 10px rgba(255, 115, 0, 0.5); }
+
+        @keyframes riseUp { from { bottom: -150px; opacity: 0; } 10% { opacity: 1; } to { bottom: 130%; opacity: 0; } }
+        @keyframes riseUpSlow { from { bottom: -50px; opacity: 0; } 20% { opacity: 0.5; } to { bottom: 115%; opacity: 0; } }
+        @keyframes sway { from { transform: translateX(-15px) rotate(-6deg); } to { transform: translateX(15px) rotate(6deg); } }
+        @keyframes tasselWave { 0%, 100% { transform: skewX(-12deg); } 50% { transform: skewX(12deg); } }
+
+        /* --- UI & GIFT --- */
+        #gift-container { position: fixed; top: 25px; left: 20px; display: flex; flex-direction: column; align-items: flex-start; z-index: 2000; }
+        #gift-icon { font-size: 2.2rem; cursor: pointer; filter: grayscale(100%) opacity(0.6); transition: all 0.5s ease; }
+        #gift-icon.unlocked { filter: grayscale(0%) opacity(1); animation: giftShake 1.5s ease-in-out infinite alternate; filter: drop-shadow(0 0 15px rgba(255,215,0,0.5));}
+        @keyframes giftShake { 0%, 100% { transform: rotate(0deg) scale(1); } 25% { transform: rotate(-8deg) scale(1.1); } 75% { transform: rotate(8deg) scale(1.1); } }
+        #gift-counter { font-size: 0.8rem; color: #fff; background: rgba(0,0,0,0.3); padding: 4px 12px; border-radius: 12px; margin-top: 8px; border: 1px solid rgba(255,255,255,0.1); font-weight: 600;}
+        #gift-note { font-size: 0.75rem; color: rgba(255,255,255,0.6); margin-top: 4px; font-style: italic; }
+
+        /* --- PREMIUM PLAYER UI --- */
+        .ui-container { 
+            position: fixed; bottom: 35px; left: 50%; transform: translateX(-50%); 
+            width: 90%; max-width: 400px; height: 80px;
+            background: var(--glass-bg); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); 
+            border: 1px solid var(--glass-border); border-top: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 28px; padding: 0 18px; 
+            display: flex; flex-direction: row; align-items: center; justify-content: space-between;
+            color: #fff; z-index: 1000; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4); 
+            transition: all 0.3s ease;
+        }
+        
+        .disk-wrapper { 
+            width: 52px; height: 52px; flex-shrink: 0; position: relative; 
+            display: flex; justify-content: center; align-items: center; 
+            border-radius: 50%; 
+            background: conic-gradient(from 45deg, #a1c4fd, #c2e9fb, #fbc2eb, #a18cd1, #a1c4fd);
+            box-shadow: 0 4px 12px rgba(161, 196, 253, 0.4);
+            animation: spin 5s linear infinite;
+            border: 2px solid rgba(255,255,255,0.5);
+        }
+        .disk-wrapper::before {
+            content: ''; position: absolute; width: 14px; height: 14px;
+            background: #fff; border-radius: 50%;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.2), 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .ui-container.paused .disk-wrapper { animation-play-state: paused; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        .track-info { flex-grow: 1; display: flex; flex-direction: column; justify-content: center; margin: 0 15px; overflow: hidden; width: 100%; }
+        .title-row { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
+        .song-title { font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.95rem; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0.3px; text-shadow: 0 1px 2px rgba(0,0,0,0.5);}
+        .heart-beat { font-size: 0.8rem; animation: heartbeat 1.5s infinite; color: #ff6b81; }
+        @keyframes heartbeat { 0% { transform: scale(1); } 20% { transform: scale(1.3); } 40% { transform: scale(1); } 100% { transform: scale(1); } }
+
+        .progress-container { display: flex; align-items: center; gap: 8px; width: 100%; margin-bottom: 2px; }
+        .time-text { font-size: 0.65rem; color: rgba(255,255,255,0.6); font-variant-numeric: tabular-nums; min-width: 28px;}
+        #seekSlider { -webkit-appearance: none; flex-grow: 1; height: 4px; background: rgba(255,255,255,0.15); border-radius: 2px; outline: none; cursor: pointer; }
+        #seekSlider::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; background: #fff; border-radius: 50%; box-shadow: 0 0 5px rgba(255,255,255,0.8); cursor: pointer; transition: 0.2s;}
+        #seekSlider::-webkit-slider-thumb:hover { transform: scale(1.4); }
+
+        .bottom-row { display: flex; align-items: center; justify-content: space-between; }
+        .visualizer { display: flex; align-items: flex-end; gap: 3px; height: 10px; opacity: 0.8;}
+        .bar { width: 3px; border-radius: 2px; background: var(--muted-gold); height: 3px; }
+        .bar:nth-child(even) { background: #fff; }
+        .ui-container.paused .bar { animation: none; height: 3px !important; opacity: 0.4; }
+        .bar:nth-child(1) { animation: waveMid 0.8s ease-in-out infinite alternate; }
+        .bar:nth-child(2) { animation: waveHigh 1.2s ease-in-out infinite alternate; }
+        .bar:nth-child(3) { animation: waveLow 0.6s ease-in-out infinite alternate; }
+        .bar:nth-child(4) { animation: waveHigh 1.0s ease-in-out infinite alternate; }
+        @keyframes waveHigh { 0% { height: 3px; } 100% { height: 12px; } }
+        @keyframes waveMid { 0% { height: 3px; } 100% { height: 8px; } }
+        @keyframes waveLow { 0% { height: 3px; } 100% { height: 5px; } }
+        
+        .controls { display: flex; gap: 6px; align-items: center; }
+        .btn { background: transparent; border: none; color: rgba(255, 255, 255, 0.8); font-size: 1.1rem; cursor: pointer; transition: 0.2s; padding: 4px; display: flex; align-items: center; justify-content: center;}
+        .btn:hover { color: #fff; transform: scale(1.1); }
+        .btn-play { font-size: 1.1rem; color: #111; background: #fff; width: 36px; height: 36px; border-radius: 50%; box-shadow: 0 4px 15px rgba(255, 255, 255, 0.2); }
+        .btn-play:hover { background: var(--muted-gold); box-shadow: 0 4px 20px rgba(230, 194, 0, 0.4); transform: scale(1.05); }
+
+        /* YOUTUBE INPUT PANEL */
+        #yt-panel {
+            position: absolute; bottom: 130px; left: 50%; transform: translateX(-50%);
+            width: 85%; max-width: 320px;
+            background: rgba(25, 20, 35, 0.95); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.15); border-radius: 16px; padding: 18px;
+            display: none; flex-direction: column; gap: 12px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5); z-index: 2000;
+        }
+        #yt-panel.show { display: flex; animation: slideUp 0.3s ease; }
+        @keyframes slideUp { from { opacity: 0; transform: translate(-50%, 20px); } to { opacity: 1; transform: translate(-50%, 0); } }
+        #yt-input { background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 10px 12px; border-radius: 10px; outline: none; font-family: 'Nunito', sans-serif;}
+        #yt-submit-btn { background: #fff; border: none; padding: 10px; border-radius: 10px; color: #222; font-weight: 700; cursor: pointer; transition: 0.2s; font-family: 'Nunito', sans-serif;}
+        #yt-submit-btn:hover { background: var(--muted-gold); }
+
+        /* --- MODAL --- */
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.75); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 99999; display: flex; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+        .modal.show { opacity: 1; pointer-events: auto; }
+        .modal-content { background: var(--modal-bg); border: 1px solid rgba(255, 255, 255, 0.15); padding: 30px 25px; border-radius: 24px; text-align: center; color: #fff; width: 85%; max-width: 320px; box-shadow: 0 25px 50px rgba(0,0,0,0.6); transform: scale(0.95); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .modal.show .modal-content { transform: scale(1); }
+        .modal h3 { font-family: 'Satisfy', cursive; font-size: 2.2rem; margin-top: 0; color: var(--primary-gold); font-weight: normal; text-shadow: 0 2px 10px rgba(255, 215, 0, 0.2);}
+        #pass-input { width: 100%; padding: 12px; margin: 15px 0; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.3); color: #fff; text-align: center; font-size: 1.1rem; outline: none; font-family: 'Nunito', sans-serif; transition: 0.3s;}
+        #pass-input:focus { border-color: var(--primary-gold); background: rgba(0,0,0,0.5); }
+        #qr-image { width: 200px; height: 200px; object-fit: contain; border-radius: 16px; margin: 15px auto; border: 2px solid rgba(255,255,255,0.1); background: white; padding: 10px; }
+        .modal-close-btn { position: absolute; top: 15px; right: 20px; font-size: 1.8rem; cursor: pointer; color: rgba(255,255,255,0.4); transition: 0.2s; line-height: 1;}
+        .modal-close-btn:hover { color: #ff6b81; }
+    </style>
+</head>
+<body>
+
+    <div id="intro-screen">
+        <div class="intro-content">
+            <div class="intro-icon">💌</div>
+            <div class="intro-title">Chào chị Phương...</div>
+            <div class="intro-subtitle">Em có một món quà nhỏ gửi tặng chị 🌙✨</div>
+            <button id="start-btn">Mở Quà Ngay</button>
+        </div>
+    </div>
+
+    <!-- Hiệu ứng sáng ấm bên dưới bầu trời -->
+    <div class="ambient-glow"></div>
+
+    <div class="sky-container" id="sky">
+        <div class="moon"></div>
+        
+        <div class="leo-container" title="Sư Tử kiêu hãnh">
+            <div class="constellation-msg">Vì chị là mặt trăng dịu dàng nhất đêm nay ✨</div>
+            <svg class="c-lines" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <polyline points="12,20 24,13 32,26 28,53 44,60 64,46 76,33" />
+                <polyline points="64,46 68,73" />
+                <polyline points="28,53 36,80" />
+            </svg>
+            <div class="c-star s1"></div><div class="c-star s2"></div><div class="c-star s3"></div>
+            <div class="c-star s4 regulus" title="Trái tim Sư Tử"></div>
+            <div class="c-star s5"></div><div class="c-star s6"></div><div class="c-star s7"></div>
+            <div class="c-star s8"></div><div class="c-star s9"></div>
+        </div>
+    </div>
+
+    <div id="gift-container">
+        <div id="gift-icon" class="locked">🎁</div>
+        <div id="gift-counter">0/25</div>
+        <div id="gift-note">Mở đèn lồng tìm mật khẩu nhé 🔍</div>
+    </div>
+
+    <div id="password-modal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close-btn" onclick="closeModal('password-modal')">×</span>
+            <h3>Món quà bí mật 🤫</h3>
+            <p style="font-size: 0.95rem; color: rgba(255,255,255,0.8);">Chị đã tìm thấy mật khẩu trong đèn lồng chưa?</p>
+            <input type="password" id="pass-input" placeholder="Nhập mật khẩu vào đây...">
+            <button id="check-pass-btn" class="btn btn-play" style="width: auto; height:auto; padding: 10px 35px; margin-top: 10px; border-radius: 25px; font-size: 1rem; color: #111; font-weight: 700;">Mở Quà</button>
+            <p id="pass-error" style="color: #ff6b81; display: none; margin-bottom: 0; font-size: 0.9rem; margin-top: 10px;">Chưa đúng rùi, tìm kỹ trong đèn lồng đi á! 🥺</p>
+        </div>
+    </div>
+
+    <div id="qr-modal" class="modal">
+        <div class="modal-content" style="max-width: 350px;">
+            <span class="modal-close-btn" onclick="closeModal('qr-modal')">×</span>
+            <h3>Chúc Mừng Chị Phương! 🎉</h3>
+            <p style="font-size: 1.05rem; margin-bottom: 5px; line-height: 1.4;">Một chút "ting ting" nhỏ để chị mua trà sữa nè! 🧋✨</p>
+            <img src="maqr.jpg" alt="QR Lì Xì" id="qr-image">
+            <p style="font-size: 0.85rem; color: rgba(255,255,255,0.6); margin-top: 10px;">Quét mã ZaloPay nha chị ui</p>
+        </div>
+    </div>
+
+    <div id="yt-panel">
+        <span style="color:#fff; font-size:0.95rem; font-weight: 600;">Dán link YouTube vào đây:</span>
+        <input type="text" id="yt-input" placeholder="https://www.youtube.com/watch?v=..." />
+        <button id="yt-submit-btn" onclick="loadYoutubeVideo()">Phát Nhạc ▶</button>
+        <button onclick="document.getElementById('yt-panel').classList.remove('show')" style="background:transparent; border:1px solid rgba(255,255,255,0.2); color:#ccc; border-radius:10px; padding:8px; cursor:pointer;">Đóng</button>
+    </div>
+
+    <div id="yt-player-container" style="display:none;"></div>
+
+    <div class="ui-container paused" id="uiPlayer">
+        <div class="disk-wrapper"></div>
+        
+        <div class="track-info">
+            <div class="title-row">
+                <div class="song-title" id="songTitle">🎵 Đang tải...</div>
+                <div class="heart-beat">💖</div>
+            </div>
+            <div class="progress-container">
+                <span class="time-text" id="currTime">0:00</span>
+                <input type="range" id="seekSlider" min="0" max="100" value="0">
+                <span class="time-text" id="durTime">0:00</span>
+            </div>
+            <div class="bottom-row">
+                <div class="visualizer"><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
+            </div>
+        </div>
+
+        <audio id="audioPlayer"><source id="audioSource" src="" type="audio/mpeg"></audio>
+        
+        <div class="controls">
+            <button class="btn" onclick="document.getElementById('yt-panel').classList.toggle('show')" title="Phát từ YouTube">🌐</button>
+            <button class="btn" onclick="prevSong()">⏮</button>
+            <button class="btn btn-play" id="playBtn" onclick="togglePlay()">▶</button>
+            <button class="btn" onclick="nextSong()">⏭</button>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA ---
+        const messages = [
+            "Chị Phương ơi, đêm nay trăng đẹp quá nhỉ? 🌕",
+            "Nếu chị thấy lạnh, em gửi chị vạn cái ôm! ❄️🫂",
+            "Cô gái Sư Tử rạng rỡ và ấm áp của em ♌❤️",
+            "Mệt mỏi quá thì về đây, em cho mượn cái ôm nè 🤗",
+            "Đang gửi một cái ôm online đến chị Phương... Loading 100% 📶",
+            "Sư Tử luôn kiêu hãnh nhưng lại vô cùng ấm áp với em 🔥",
+            "Trời lạnh rồi, chị nhớ mặc ấm và nhận cái ôm của em nha 🧣",
+            "Em không có quà to, chỉ có cái ôm siêu to tặng chị thôi 🎁🙆‍♂️",
+            "Thế giới này xô bồ quá, để em ôm chị một cái cho bình yên 🍃",
+            "Chúc chị ngủ ngon kèm một cái ôm thật chặt! 🌙💤",
+            "Ôm chị Phương một cái để sạc đầy năng lượng nè! 🔋⚡",
+            "Dù cả thế giới quay lưng, em vẫn dang tay ôm chị 🤗",
+            "Chị Phương cười lên là xinh nhất! 😊",
+            "Mỗi ngọn đèn là một cái ôm ấm áp gửi tới chị ✨",
+            "Chị nhớ giữ gìn sức khỏe nha ❤️",
+            "Chị là điều tuyệt vời nhất! 💖",
+            "Phí dịch vụ tư vấn hôm nay là một cái ôm nha chị :> ✨",
+            "Chị Phương cười lên là rạng rỡ như mặt trời! ☀️",
+            "Người ta bảo Sư Tử kiêu ngạo, nhưng em thấy chị đáng yêu lắm 🔥",
+            "Mong chị luôn an yên và hạnh phúc 🌸",
+            "Chị nhớ giữ gìn sức khỏe nha, đừng thức khuya nữa 🌙",
+            "Gửi chị một chút may mắn của ngọn đèn này ✨",
+            "Sự tự tin và mạnh mẽ của Sư Tử sẽ giúp chị vượt qua mọi thứ 💪",
+            "Em luôn ở đây ủng hộ chị Phương! 🌟",
+            "Chúc chị một đời an nhiên, vô lo vô nghĩ 🍀",
+            "Chị là người sâu sắc và tinh tế nhất em từng gặp 💖",
+            "Mãi rạng rỡ và tự tin nha cô nàng Sư Tử 🌻",
+            "Ước gì được nhìn thấy nụ cười của chị lúc này 😊",
+            "Hôm nay chị Phương đã cười chưa? 😁",
+            "Chị Phương là điều tuyệt vời nhất! ✨"
+        ];
+        
+        const passwordParts = [
+            "🔍 Mảnh ghép 1: Mật mã là....",
+            "🔍 Mảnh ghép 2: tên của chị (không dấu)",
+            "🔑 MẬT KHẨU: phuong"
+        ];
+        const FINAL_PASSWORD = "phuong";
+        const REQUIRED_LANTERNS_TO_UNLOCK = 25; 
+
+        // --- QUEUE CỐT TRUYỆN MẠCH LẠC ---
+        let mainContentQueue = [
+            {type: 'text', val: "Chị Phương ơi, đêm nay trăng đẹp quá nhỉ? 🌕"},
+            {type: 'text', val: "Mệt mỏi quá thì về đây, em cho mượn cái ôm nè 🤗"},
+            {type: 'pass', val: "🔍 Mảnh ghép 1: Mật mã là...."},
+            {type: 'text', val: "Sư Tử luôn kiêu hãnh nhưng lại vô cùng ấm áp với em 🔥"},
+            {type: 'pass', val: "🔍 Mảnh ghép 2: tên của chị (không dấu)"},
+            {type: 'text', val: "Chị Phương cười lên là rạng rỡ như mặt trời! ☀️"},
+            {type: 'pass', val: "🔑 MẬT KHẨU: phuong"},
+            {type: 'text', val: "Trời lạnh rồi, chị nhớ mặc ấm và nhận cái ôm của em nha 🧣"},
+            {type: 'text', val: "Mỗi ngọn đèn là một cái ôm ấm áp gửi tới chị ✨"},
+            {type: 'text', val: "Chúc chị ngủ ngon kèm một cái ôm thật chặt! 🌙💤"}
+        ];
+
+        const usedMessages = [
+            "Chị Phương ơi, đêm nay trăng đẹp quá nhỉ? 🌕",
+            "Mệt mỏi quá thì về đây, em cho mượn cái ôm nè 🤗",
+            "Sư Tử luôn kiêu hãnh nhưng lại vô cùng ấm áp với em 🔥",
+            "Chị Phương cười lên là rạng rỡ như mặt trời! ☀️",
+            "Trời lạnh rồi, chị nhớ mặc ấm và nhận cái ôm của em nha 🧣",
+            "Mỗi ngọn đèn là một cái ôm ấm áp gửi tới chị ✨",
+            "Chúc chị ngủ ngon kèm một cái ôm thật chặt! 🌙💤"
+        ];
+        messages.forEach(msg => {
+            if(!usedMessages.includes(msg)) mainContentQueue.push({type: 'text', val: msg});
+        });
+        let queueIndex = 0;
+
+        // --- PLAYLIST ---
+        const playlist = [ 
+            { title: "Bâng Khuân😪", src: "song1.mp3" }, 
+            { title: "em chưa up", src: "song2.mp3" }, 
+            { title: "em chưa up", src: "song3.mp3" } 
+        ];
+
+        let openedLanternCount = 0;
+        let isGiftUnlocked = false;
+        const giftIcon = document.getElementById('gift-icon');
+        const giftCounter = document.getElementById('gift-counter');
+        const passInput = document.getElementById('pass-input');
+        const passError = document.getElementById('pass-error');
+        giftCounter.textContent = `0/${REQUIRED_LANTERNS_TO_UNLOCK}`;
+
+        const introScreen = document.getElementById("intro-screen");
+        const startBtn = document.getElementById("start-btn");
+
+        const hour = new Date().getHours();
+        let greeting = "Chào chị Phương...";
+        if (hour >= 5 && hour < 12) greeting = "Chào buổi sáng, chị Phương! ☀️";
+        else if (hour >= 12 && hour < 18) greeting = "Chiều rồi, thư giãn xíu nha chị Phương! 🌤️";
+        else greeting = "Đêm muộn rồi, chị Phương nhớ ngủ sớm nha 🌙";
+        document.querySelector('.intro-title').textContent = greeting;
+
+        startBtn.addEventListener('click', () => {
+            introScreen.style.opacity = "0";
+            introScreen.style.transform = "scale(1.1)"; 
+            
+            if (currentMode === 'mp3' && audioPlayer.paused) {
+                audioPlayer.play().then(() => {
+                    playBtn.innerHTML = "⏸"; 
+                    uiPlayer.classList.remove("paused");
+                }).catch(e => console.log(e));
+            }
+
+            setTimeout(() => {
+                introScreen.remove();
+                startLanterns(); 
+                startTinyLanterns();
+                const meteorLoop = () => {
+                    createShootingStar();
+                    setTimeout(meteorLoop, Math.random() * 1400 + 2400);
+                };
+                meteorLoop();
+            }, 1000);
+        });
+
+        // --- AUDIO ENGINE ---
+        let currentMode = 'mp3'; 
+        let currentSongIndex = 0; 
+        const audioPlayer = document.getElementById("audioPlayer");
+        const playBtn = document.getElementById("playBtn");
+        const uiPlayer = document.getElementById("uiPlayer");
+        const seekSlider = document.getElementById('seekSlider');
+        const currTime = document.getElementById('currTime');
+        const durTime = document.getElementById('durTime');
+        const songTitle = document.getElementById("songTitle");
+        
+        let ytPlayer;
+        function onYouTubeIframeAPIReady() {
+            ytPlayer = new YT.Player('yt-player-container', {
+                height: '0', width: '0',
+                playerVars: { 'playsinline': 1, 'controls': 0 },
+                events: { 'onStateChange': onPlayerStateChange, 'onReady': onPlayerReady }
+            });
+        }
+        function onPlayerReady(event) { if(ytPlayer) ytPlayer.setVolume(60); }
+        function onPlayerStateChange(event) {
+            if (event.data == YT.PlayerState.PLAYING) {
+                playBtn.innerHTML = "⏸"; uiPlayer.classList.remove("paused"); startYTTimer();
+            } else if (event.data == YT.PlayerState.PAUSED || event.data == YT.PlayerState.ENDED) {
+                playBtn.innerHTML = "▶"; uiPlayer.classList.add("paused"); stopYTTimer();
+            }
+        }
+
+        function loadYoutubeVideo() {
+            const inputVal = document.getElementById('yt-input').value.trim();
+            let videoId = "";
+            const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+            const match = inputVal.match(regExp);
+            if (match && match[2].length == 11) videoId = match[2];
+            else if(inputVal.length === 11) videoId = inputVal;
+            else { alert("Link YouTube không hợp lệ!"); return; }
+            
+            currentMode = 'youtube'; audioPlayer.pause(); 
+            songTitle.textContent = "YouTube Audio 🎵";
+            document.getElementById('yt-panel').classList.remove('show');
+            if (ytPlayer) ytPlayer.loadVideoById(videoId);
+        }
+
+        audioPlayer.volume = 0.6; 
+        function formatTime(s) {
+            if(isNaN(s)) return "0:00";
+            let min = Math.floor(s / 60); let sec = Math.floor(s % 60);
+            return `${min}:${sec < 10 ? '0'+sec : sec}`;
+        }
+
+        audioPlayer.ontimeupdate = () => {
+            if (currentMode === 'mp3' && audioPlayer.duration) {
+                seekSlider.value = (audioPlayer.currentTime / audioPlayer.duration) * 100;
+                currTime.innerText = formatTime(audioPlayer.currentTime);
+                if(durTime.innerText === "0:00" || durTime.innerText === "NaN:NaN") durTime.innerText = formatTime(audioPlayer.duration);
+            }
+        };
+
+        let ytInterval;
+        function startYTTimer() {
+            clearInterval(ytInterval);
+            ytInterval = setInterval(() => {
+                if(ytPlayer && ytPlayer.getDuration) {
+                    const cur = ytPlayer.getCurrentTime(); const dur = ytPlayer.getDuration();
+                    seekSlider.value = (cur / dur) * 100;
+                    currTime.innerText = formatTime(cur); durTime.innerText = formatTime(dur);
+                }
+            }, 1000);
+        }
+        function stopYTTimer() { clearInterval(ytInterval); }
+
+        seekSlider.addEventListener('input', () => {
+            if (currentMode === 'mp3') { audioPlayer.currentTime = (seekSlider.value / 100) * audioPlayer.duration; } 
+            else if (currentMode === 'youtube' && ytPlayer) { ytPlayer.seekTo((seekSlider.value / 100) * ytPlayer.getDuration(), true); }
+        });
+
+        function togglePlay() {
+            if (currentMode === 'mp3') {
+                if (audioPlayer.paused) { audioPlayer.play().then(() => { playBtn.innerHTML = "⏸"; uiPlayer.classList.remove("paused"); }); } 
+                else { audioPlayer.pause(); playBtn.innerHTML = "▶"; uiPlayer.classList.add("paused"); }
+            } else {
+                if (ytPlayer.getPlayerState() === YT.PlayerState.PLAYING) ytPlayer.pauseVideo(); else ytPlayer.playVideo();
+            }
+        }
+
+        function loadSong(index) { 
+            currentMode = 'mp3'; if(ytPlayer && ytPlayer.stopVideo) ytPlayer.stopVideo();
+            document.getElementById("songTitle").textContent = playlist[index].title; 
+            document.getElementById("audioSource").src = playlist[index].src; audioPlayer.load(); 
+        }
+        function playSongAtIndex(index) {
+            currentSongIndex = index; loadSong(currentSongIndex);
+            audioPlayer.play().then(() => { playBtn.innerHTML = "⏸"; uiPlayer.classList.remove("paused"); }).catch(e => console.error(e));
+        }
+        function nextSong() { playSongAtIndex((currentSongIndex + 1) % playlist.length); }
+        function prevSong() { playSongAtIndex((currentSongIndex - 1 + playlist.length) % playlist.length); }
+
+        audioPlayer.addEventListener("ended", nextSong); loadSong(0);
+
+        // --- LANTERNS & STARS ---
+        function trackLanternOpen(container) {
+            if (!container.dataset.counted && container.classList.contains('active')) {
+                openedLanternCount++; container.dataset.counted = "true";
+                if(openedLanternCount <= REQUIRED_LANTERNS_TO_UNLOCK) giftCounter.textContent = `${openedLanternCount}/${REQUIRED_LANTERNS_TO_UNLOCK}`;
+                if (openedLanternCount >= REQUIRED_LANTERNS_TO_UNLOCK && !isGiftUnlocked) {
+                    isGiftUnlocked = true; giftIcon.classList.remove('locked'); giftIcon.classList.add('unlocked');
+                    giftCounter.textContent = "Sẵn sàng!"; giftCounter.style.background = "rgba(249, 212, 35, 0.2)"; giftCounter.style.color = "var(--primary-gold)";
+                    document.getElementById('gift-note').textContent = "Bấm vào hộp quà nhé!";
+                }
+            }
+        }
+        
+        giftIcon.addEventListener('click', () => {
+            if (!isGiftUnlocked) alert(`Chị cần mở đủ ${REQUIRED_LANTERNS_TO_UNLOCK} đèn lồng và tìm mật khẩu bên trong nhé!`);
+            else { showModal('password-modal'); passInput.focus(); }
+        });
+        
+        document.getElementById('check-pass-btn').addEventListener('click', checkPassword);
+        passInput.addEventListener('keypress', (e) => { if(e.key === 'Enter') checkPassword(); });
+
+        function checkPassword() {
+            if (passInput.value.trim().toLowerCase() === FINAL_PASSWORD) {
+                closeModal('password-modal');
+                var duration = 3000; var end = Date.now() + duration;
+                (function frame() {
+                    confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, zIndex: 99999 });
+                    confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, zIndex: 99999 });
+                    if (Date.now() < end) requestAnimationFrame(frame);
+                }());
+                setTimeout(() => { showModal('qr-modal'); document.getElementById('gift-container').style.display = 'none'; }, 1500);
+            } else {
+                passError.style.display = 'block'; passInput.style.borderColor = '#ff6b81';
+            }
+        }
+        function showModal(id) { document.getElementById(id).classList.add('show'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('show'); if(id === 'password-modal') { passError.style.display = 'none'; passInput.value = ''; passInput.style.borderColor = 'rgba(255,255,255,0.2)'; } }
+
+        function createStars() {
+            const sky = document.getElementById('sky');
+            for(let i=0; i<90; i++) {
+                const star = document.createElement('div'); star.classList.add('star');
+                star.style.left = `${Math.random() * 120 - 10}%`; 
+                star.style.top = `${Math.random() * 120 - 10}%`;
+                const size = Math.random() * 2 + 0.5; star.style.width = `${size}px`; star.style.height = `${size}px`;
+                star.style.setProperty('--duration', `${Math.random() * 40 + 30}s`);
+                star.style.setProperty('--twinkle-dur', `${Math.random() * 3 + 2}s`);
+                star.style.setProperty('--drift-x', `${(Math.random() - 0.5) * 40}vw`);
+                star.style.setProperty('--drift-y', `${(Math.random() - 0.5) * 40}vh`);
+                sky.appendChild(star);
+            }
+        }
+        
+        function createSingleShootingStar(groupOffsetX = 0, groupOffsetY = 0, groupDelay = 0) {
+            const sky = document.getElementById('sky');
+            const star = document.createElement('div');
+            star.classList.add('meteor');
+
+            const depth = Math.random();
+            let distance, duration, thickness, maxOpacity;
+            const baseDuration = Math.random() * 2.3 + 0.5;
+            
+            if (depth < 0.35) {
+                distance = Math.random() * 200 + 300; duration = baseDuration + 0.4; 
+                thickness = Math.random() * 0.5 + 0.4; maxOpacity = Math.random() * 0.3 + 0.4; 
+                star.style.filter = "blur(1px) drop-shadow(0 0 2px rgba(255, 255, 255, 0.5))";
+            } else if (depth < 0.75) {
+                distance = Math.random() * 400 + 400; duration = baseDuration; 
+                thickness = Math.random() * 0.7 + 0.8; maxOpacity = Math.random() * 0.3 + 0.6; 
+            } else {
+                distance = Math.random() * 500 + 700; duration = baseDuration - 0.2; 
+                if(duration < 0.35) duration = 0.35; 
+                thickness = Math.random() * 0.9 + 1.5; maxOpacity = 1;
+            }
+
+            let startX, startY;
+            if (Math.random() > 0.5) {
+                startX = Math.random() * 100 + 10 + groupOffsetX; startY = Math.random() * 15 - 15 + groupOffsetY;
+            } else {
+                startX = Math.random() * 15 + 100 + groupOffsetX; startY = Math.random() * 80 - 10 + groupOffsetY; 
+            }
+
+            star.style.left = `${startX}%`; star.style.top = `${startY}%`;
+            const angle = Math.random() * 15 + 140; 
+            star.style.setProperty('--angle', `${angle}deg`);
+            star.style.setProperty('--dx', `${distance}px`);
+            star.style.setProperty('--dur', `${duration}s`);
+            star.style.setProperty('--tail-len', `${Math.random() * 50 + 70 + (distance * 0.1)}px`); 
+            star.style.setProperty('--spark-len', `${Math.random() * 8 + 10}px`);
+            star.style.setProperty('--meteor-width', `${thickness}px`);
+            star.style.setProperty('--max-opacity', maxOpacity);
+
+            sky.appendChild(star);
+            setTimeout(() => star.remove(), (duration * 1000) + 1000 + groupDelay);
+        }
+
+        // TẠO SAO BĂNG KHỔNG LỒ (Khi click chòm sao)
+        function createGiantShootingStar() {
+            const sky = document.getElementById('sky');
+            const star = document.createElement('div');
+            star.classList.add('meteor');
+
+            // Bắt đầu từ góc cao bên phải
+            star.style.left = `110%`;
+            star.style.top = `${Math.random() * 30}%`;
+
+            star.style.setProperty('--angle', `145deg`);
+            star.style.setProperty('--dx', `1500px`); 
+            star.style.setProperty('--dur', `1.2s`); // Nhanh và mạnh
+            star.style.setProperty('--tail-len', `200px`); 
+            star.style.setProperty('--spark-len', `20px`);
+            star.style.setProperty('--meteor-width', `3.5px`); // Lõi rất to
+            star.style.setProperty('--max-opacity', `1`);
+            
+            // Hào quang vàng rực rỡ
+            star.style.filter = "drop-shadow(0 0 4px #fff) drop-shadow(0 0 20px #ffdf85) drop-shadow(0 0 40px #ffdf85)";
+
+            sky.appendChild(star);
+            setTimeout(() => star.remove(), 2200);
+        }
+
+        function createShootingStar() {
+            if (Math.random() > 0.72) return;
+            const roll = Math.random();
+            if (roll < 0.15) {
+                createSingleShootingStar(-1.2, 0, 0); createSingleShootingStar(1.5, 2.0, 120); createSingleShootingStar(3.0, 3.5, 260);
+            } else if (roll < 0.45) {
+                createSingleShootingStar(-1.0, 0, 0); createSingleShootingStar(2.0, 2.2, 150);
+            } else {
+                createSingleShootingStar();
+            }
+        }
+
+        function createLantern(x, y, isAuto = false) {
+            if (document.querySelectorAll('.lantern-container').length > 15) return;
+            const container = document.createElement('div'); container.classList.add('lantern-container');
+            
+            const layer = Math.random(); let scale, duration, zIndex, filter, opacity;
+            if (layer < 0.35) { 
+                scale = Math.random() * 0.3 + 0.3; duration = Math.random() * 25 + 45; zIndex = 5;
+                filter = `blur(${Math.random() * 1.5 + 1}px) brightness(0.8)`; opacity = Math.random() * 0.3 + 0.5;
+            } else if (layer < 0.75) { 
+                scale = Math.random() * 0.4 + 0.6; duration = Math.random() * 15 + 25; zIndex = 15;
+                filter = `blur(${Math.random() * 0.5}px)`; opacity = Math.random() * 0.2 + 0.8;
+            } else { 
+                scale = Math.random() * 0.5 + 1.0; duration = Math.random() * 10 + 12; zIndex = 30;
+                filter = "none"; opacity = 1;
+            }
+
+            const startX = isAuto ? Math.random() * (window.innerWidth - 60) : x - 30;
+            const startBottom = isAuto ? -150 : (window.innerHeight - y);
+            
+            container.style.left = `${startX}px`; container.style.bottom = `${startBottom}px`; 
+            container.style.transform = `scale(${scale})`;
+            container.style.setProperty('--rise-duration', `${duration}s`); container.style.setProperty('--sway-duration', `${Math.random()*2+3}s`);
+            container.style.filter = filter; container.style.opacity = opacity; container.style.zIndex = zIndex;
+
+            let item = mainContentQueue[queueIndex]; queueIndex = (queueIndex + 1) % mainContentQueue.length;
+            let pStyle = item.type === 'pass' ? 'color: #ffdf85; font-size: 1.25rem;' : '';
+
+            container.innerHTML = `<div class="lantern-popup"><p style="${pStyle}"></p></div><div class="lantern-body"><div class="lantern-top"></div><div class="lantern-bottom"></div></div><div class="tassel"></div>`;
+            
+            let textVal = item.val; let textArr = [...textVal]; 
+            
+            container.addEventListener('click', (e) => {
+                e.stopPropagation(); 
+                container.style.filter = "none"; container.style.zIndex = "100"; container.style.opacity = "1";
+                document.querySelectorAll('.lantern-container.active').forEach(l => { if(l !== container) l.classList.remove('active'); });
+                
+                if (!container.classList.contains('active')) {
+                    container.classList.add('active'); trackLanternOpen(container);
+                    let pElem = container.querySelector('.lantern-popup p');
+                    if (pElem.innerHTML === '') { 
+                        let i = 0;
+                        container.typewriterInterval = setInterval(() => {
+                            pElem.innerHTML += textArr[i]; i++;
+                            if (i >= textArr.length) clearInterval(container.typewriterInterval);
+                        }, 50); 
+                    }
+                }
+            });
+            document.body.appendChild(container); setTimeout(() => container.remove(), duration * 1000);
+        }
+
+        function createTinyLantern() { 
+             if (document.querySelectorAll('.tiny-lantern-container').length > 18) return; 
+            const container = document.createElement('div'); container.classList.add('tiny-lantern-container');
+            const duration = Math.random() * 20 + 30; container.style.left = `${Math.random() * 100}%`; container.style.setProperty('--rise-duration', `${duration}s`);
+            const scale = Math.random() * 0.4 + 0.2; container.style.transform = `scale(${scale})`; 
+            container.innerHTML = `<div class="tiny-lantern-body"></div>`;
+            document.getElementById('sky').appendChild(container); setTimeout(() => container.remove(), duration * 1000);
+        }
+
+        function startLanterns() { setInterval(() => createLantern(0, 0, true), 1800); }
+        function startTinyLanterns() { setInterval(createTinyLantern, 1500); }
+        
+        // TƯƠNG TÁC CLICK CHO CHÒM SAO
+        const leoContainer = document.querySelector('.leo-container');
+        leoContainer.addEventListener('click', (e) => {
+            e.stopPropagation(); // Không sinh đèn lồng khi bấm vào sao
+            
+            // Toggle tooltip
+            leoContainer.classList.toggle('active-tap');
+            
+            // Hiệu ứng flash lóe sáng
+            leoContainer.classList.add('flash');
+            setTimeout(() => leoContainer.classList.remove('flash'), 300);
+            
+            // Bắn một ngôi sao băng khổng lồ để tạo bất ngờ
+            createGiantShootingStar();
+        });
+
+        document.body.addEventListener('click', (e) => {
+            // Tắt tooltip chòm sao nếu bấm ra ngoài
+            if (!e.target.closest('.leo-container') && leoContainer.classList.contains('active-tap')) {
+                leoContainer.classList.remove('active-tap');
+            }
+
+            if (e.target.closest('.ui-container') || e.target.closest('.btn') || e.target.closest('.modal') || e.target.closest('#gift-container') || e.target.closest('.leo-container') || e.target.closest('#yt-panel')) return;
+            createLantern(e.clientX, e.clientY, false);
+        });
+        createStars();
+    </script>
+</body>
+</html>
